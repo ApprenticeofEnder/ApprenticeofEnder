@@ -27,14 +27,14 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, dict, list, tuple
 
 ADR_FILENAME_RE = re.compile(r"^(\d{4})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
 VALID_STATUSES = {"proposed", "accepted", "deprecated"}
 SUPERSEDED_RE = re.compile(r"^superseded\s+by\s+ADR-?(\d{1,4})$", re.IGNORECASE)
 
 
-SAMPLE_ADRS: Dict[str, str] = {
+SAMPLE_ADRS: dict[str, str] = {
     "0001-event-sourced-orders.md": (
         "# Event-source the Order write model\n"
         "\n"
@@ -63,7 +63,7 @@ SAMPLE_ADRS: Dict[str, str] = {
 }
 
 
-def parse_frontmatter(text: str) -> Tuple[Dict[str, str], str]:
+def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
     """Return (frontmatter_dict, body) for a file that may have YAML-ish frontmatter.
 
     Only handles simple `key: value` lines (no nested YAML, no lists) — stdlib-only.
@@ -75,7 +75,7 @@ def parse_frontmatter(text: str) -> Tuple[Dict[str, str], str]:
         return {}, text
     fm_block = text[4:end_marker]
     body = text[end_marker + 5 :]
-    fm: Dict[str, str] = {}
+    fm: dict[str, str] = {}
     for line in fm_block.splitlines():
         if ":" in line:
             k, v = line.split(":", 1)
@@ -83,9 +83,9 @@ def parse_frontmatter(text: str) -> Tuple[Dict[str, str], str]:
     return fm, body
 
 
-def scan_directory(adr_dir: Path) -> Dict[str, Any]:
-    findings: List[Dict[str, Any]] = []
-    files: List[Tuple[int, str, Path]] = []
+def scan_directory(adr_dir: Path) -> dict[str, Any]:
+    findings: list[dict[str, Any]] = []
+    files: list[tuple[int, str, Path]] = []
 
     def add(file: str, rule: str, level: str, message: str) -> None:
         findings.append(
@@ -93,14 +93,23 @@ def scan_directory(adr_dir: Path) -> Dict[str, Any]:
         )
 
     if not adr_dir.exists():
-        add("(root)", "directory", "FAIL", f"Directory does not exist: {adr_dir}")
+        add(
+            "(root)",
+            "directory",
+            "FAIL",
+            f"Directory does not exist: {adr_dir}",
+        )
         return finalize(findings, 0)
 
     if not adr_dir.is_dir():
-        add("(root)", "directory", "FAIL", f"Path is not a directory: {adr_dir}")
+        add(
+            "(root)", "directory", "FAIL", f"Path is not a directory: {adr_dir}"
+        )
         return finalize(findings, 0)
 
-    md_files = sorted(p for p in adr_dir.iterdir() if p.is_file() and p.suffix == ".md")
+    md_files = sorted(
+        p for p in adr_dir.iterdir() if p.is_file() and p.suffix == ".md"
+    )
     if not md_files:
         add(
             "(root)",
@@ -133,7 +142,7 @@ def scan_directory(adr_dir: Path) -> Dict[str, Any]:
     files.sort(key=lambda t: t[0])
 
     # Rule 2: numbering sequence (no gaps, no duplicates)
-    seen: Dict[int, List[str]] = {}
+    seen: dict[int, list[str]] = {}
     for number, name, _ in files:
         seen.setdefault(number, []).append(name)
     for number, names in seen.items():
@@ -179,7 +188,12 @@ def scan_directory(adr_dir: Path) -> Dict[str, Any]:
             add(name, "h1-present", "FAIL", "No H1 (`# Title`) found in body.")
             continue
         else:
-            add(name, "h1-present", "PASS", f"H1 found: '{h1_match.group(1).strip()}'.")
+            add(
+                name,
+                "h1-present",
+                "PASS",
+                f"H1 found: '{h1_match.group(1).strip()}'.",
+            )
 
         # Rule 4: non-empty body after H1
         after_h1 = body[h1_match.end() :].strip()
@@ -211,7 +225,12 @@ def scan_directory(adr_dir: Path) -> Dict[str, Any]:
         status = fm.get("status", "").strip().lower() if fm else ""
         if status:
             if status in VALID_STATUSES:
-                add(name, "status-frontmatter", "PASS", f"Status '{status}' is valid.")
+                add(
+                    name,
+                    "status-frontmatter",
+                    "PASS",
+                    f"Status '{status}' is valid.",
+                )
             elif SUPERSEDED_RE.match(status):
                 m = SUPERSEDED_RE.match(status)
                 target = int(m.group(1))
@@ -241,7 +260,7 @@ def scan_directory(adr_dir: Path) -> Dict[str, Any]:
     return finalize(findings, len(files))
 
 
-def finalize(findings: List[Dict[str, Any]], adr_count: int) -> Dict[str, Any]:
+def finalize(findings: list[dict[str, Any]], adr_count: int) -> dict[str, Any]:
     counts = {"PASS": 0, "WARN": 0, "FAIL": 0}
     for f in findings:
         counts[f["level"]] += 1
@@ -259,8 +278,8 @@ def finalize(findings: List[Dict[str, Any]], adr_count: int) -> Dict[str, Any]:
     }
 
 
-def render_human(result: Dict[str, Any]) -> str:
-    out: List[str] = []
+def render_human(result: dict[str, Any]) -> str:
+    out: list[str] = []
     out.append(f"ADR directory scan verdict: {result['verdict']}")
     out.append(f"  ADRs scanned: {result['adr_count']}")
     counts = result["counts"]
@@ -270,12 +289,14 @@ def render_human(result: Dict[str, Any]) -> str:
     out.append("")
     out.append("Findings:")
     for f in result["findings"]:
-        marker = {"PASS": "[ok]", "WARN": "[warn]", "FAIL": "[FAIL]"}[f["level"]]
+        marker = {"PASS": "[ok]", "WARN": "[warn]", "FAIL": "[FAIL]"}[
+            f["level"]
+        ]
         out.append(f"  {marker} {f['file']:<40s} {f['rule']}: {f['message']}")
     return "\n".join(out)
 
 
-def run_sample() -> Dict[str, Any]:
+def run_sample() -> dict[str, Any]:
     """Scan the embedded sample by writing it to a tempdir."""
     import tempfile
 
@@ -287,11 +308,15 @@ def run_sample() -> Dict[str, Any]:
         return scan_directory(d)
 
 
-def main(argv: List[str]) -> int:
+def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("adr_dir", nargs="?", help="Path to docs/adr/ directory")
     parser.add_argument(
-        "--sample", action="store_true", help="Scan the embedded sample ADR layout"
+        "adr_dir", nargs="?", help="Path to docs/adr/ directory"
+    )
+    parser.add_argument(
+        "--sample",
+        action="store_true",
+        help="Scan the embedded sample ADR layout",
     )
     parser.add_argument("--output", choices=["human", "json"], default="human")
     args = parser.parse_args(argv)
