@@ -210,8 +210,6 @@ class CurrentUsage(TypedDict):
 
 
 def load_statusline_input(input_data: dict[Any, Any]) -> StatuslineInput:
-    with open("statusline_test.txt", "w+") as debugfile:
-        print(input_data, file=debugfile)
     model_data = ModelData(**input_data.get("model", {}))
     cost_data = CostData(**input_data.get("cost", {}))
     context_window_data = ContextWindowData(
