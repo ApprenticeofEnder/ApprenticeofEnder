@@ -232,12 +232,45 @@ class RepoData:
 
 
 @dataclass
+class DiffStats:
+    staged: int
+    modified: int
+
+    def render(self):
+        diff_data = []
+        if self.staged > 0:
+            diff_data.append(
+                Ansi.render(f"+{self.staged}", foreground_color=AnsiColor.GREEN)
+            )
+        if self.modified > 0:
+            diff_data.append(
+                Ansi.render(
+                    f"~{self.modified}", foreground_color=AnsiColor.YELLOW
+                )
+            )
+        return str.join(" ", diff_data)
+
+
+@dataclass
 class WorkspaceData(FieldSet):
     current_dir: str
     project_dir: str
     added_dirs: list[str]
     repo: RepoData | None
     git_worktree: str | None = None
+
+    def get_diff_stat(self) -> DiffStats:
+        staged_output = subprocess.check_output(
+            ["git", "diff", "--cached", "--numstat"], text=True
+        ).strip()
+        modified_output = subprocess.check_output(
+            ["git", "diff", "--numstat"], text=True
+        ).strip()
+        # INFO: This doesn't cover deleted files
+        staged = len(staged_output.split("\n")) if staged_output else 0
+        modified = len(modified_output.split("\n")) if modified_output else 0
+
+        return DiffStats(staged=staged, modified=modified)
 
     def render(self) -> str:
         fields = {
@@ -259,28 +292,13 @@ class WorkspaceData(FieldSet):
         branch = subprocess.check_output(
             ["git", "branch", "--show-current"], text=True
         ).strip()
-        staged_output = subprocess.check_output(
-            ["git", "diff", "--cached", "--numstat"], text=True
-        ).strip()
-        modified_output = subprocess.check_output(
-            ["git", "diff", "--numstat"], text=True
-        ).strip()
-        # INFO: This doesn't cover deleted files
-        staged = len(staged_output.split("\n")) if staged_output else 0
-        modified = len(modified_output.split("\n")) if modified_output else 0
 
-        diff_data: list[str] = []
-        if staged > 0:
-            diff_data.append(
-                Ansi.render(f"+{staged}", foreground_color=AnsiColor.GREEN)
-            )
-        if modified > 0:
-            diff_data.append(
-                Ansi.render(f"~{modified}", foreground_color=AnsiColor.YELLOW)
-            )
+        diff_stats = self.get_diff_stat()
 
-        if len(diff_data):
-            fields.update({"diff": str.join(" ", diff_data)})
+        rendered_diff_stats = diff_stats.render()
+
+        if len(rendered_diff_stats):
+            fields.update({"diff": rendered_diff_stats})
 
         fields.update({"branch": Ansi.render(branch)})
 
