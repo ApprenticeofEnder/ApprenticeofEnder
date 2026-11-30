@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 import json
 import math
+import subprocess
 import sys
+import traceback
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import IntEnum
-from typing import Any, TypedDict
+from typing import Any, TypedDict, override
 
 number_names = ["", "K", "M", "B", "T"]
 
@@ -93,10 +95,16 @@ class StatuslineInput:
     model: "ModelData"
     cost: "CostData"
     context_window: "ContextWindowData"
+    workspace: "WorkspaceData"
 
     def render(self) -> str:
         rendered_fieldsets = []
-        for fieldset in [self.model, self.cost, self.context_window]:
+        for fieldset in [
+            self.model,
+            self.cost,
+            self.context_window,
+            self.workspace,
+        ]:
             rendered_fieldsets.append(fieldset.render())
 
         return "\n".join(rendered_fieldsets)
@@ -105,9 +113,19 @@ class StatuslineInput:
 @dataclass
 class FieldSet:
     def render(self, **fields) -> str:
-        return "\n".join(
-            [f"{key.upper() + ':':10}{value}" for key, value in fields.items()]
-        )
+        max_length_line = 0
+        lines: list[str] = []
+        for key, value in fields.items():
+            line = f"{key.upper() + ':':10}{value}"
+
+            if len(line) > max_length_line:
+                max_length_line = len(line)
+
+            lines.append(line)
+
+        lines.append("-" * max_length_line)
+
+        return "\n".join(lines)
 
 
 @dataclass
@@ -187,6 +205,7 @@ class ContextWindowData(FieldSet):
 
         return AnsiColor.GREEN
 
+    @override
     def render(self) -> str:
         color = self.color
 
@@ -202,6 +221,72 @@ class ContextWindowData(FieldSet):
         return super().render(context=rendered_context)
 
 
+@dataclass
+class RepoData:
+    host: str
+    owner: str
+    name: str
+
+    def render(self) -> str:
+        return f"{self.host}/{self.owner}/{self.name}"
+
+
+@dataclass
+class WorkspaceData(FieldSet):
+    current_dir: str
+    project_dir: str
+    added_dirs: list[str]
+    repo: RepoData | None
+    git_worktree: str | None = None
+
+    def render(self) -> str:
+        fields = {
+            "cwd": Ansi.render(self.current_dir),
+        }
+        try:
+            subprocess.check_output(
+                ["git", "rev-parse", "--git-dir"], stderr=subprocess.DEVNULL
+            )
+        except subprocess.CalledProcessError:
+            return super().render(**fields)
+
+        if self.repo is not None:
+            if isinstance(self.repo, dict):
+                self.repo = RepoData(**self.repo)
+
+            fields.update({"repo": Ansi.render(self.repo.render())})
+
+        branch = subprocess.check_output(
+            ["git", "branch", "--show-current"], text=True
+        ).strip()
+        staged_output = subprocess.check_output(
+            ["git", "diff", "--cached", "--numstat"], text=True
+        ).strip()
+        modified_output = subprocess.check_output(
+            ["git", "diff", "--numstat"], text=True
+        ).strip()
+        # INFO: This doesn't cover deleted files
+        staged = len(staged_output.split("\n")) if staged_output else 0
+        modified = len(modified_output.split("\n")) if modified_output else 0
+
+        diff_data: list[str] = []
+        if staged > 0:
+            diff_data.append(
+                Ansi.render(f"+{staged}", foreground_color=AnsiColor.GREEN)
+            )
+        if modified > 0:
+            diff_data.append(
+                Ansi.render(f"~{modified}", foreground_color=AnsiColor.YELLOW)
+            )
+
+        if len(diff_data):
+            fields.update({"diff": str.join(" ", diff_data)})
+
+        fields.update({"branch": Ansi.render(branch)})
+
+        return super().render(**fields)
+
+
 class CurrentUsage(TypedDict):
     input_tokens: int
     output_tokens: int
@@ -215,26 +300,27 @@ def load_statusline_input(input_data: dict[Any, Any]) -> StatuslineInput:
     context_window_data = ContextWindowData(
         **input_data.get("context_window", {})
     )
+    workspace_data = WorkspaceData(
+        **input_data.get("workspace", {}),
+    )
 
     return StatuslineInput(
-        model=model_data, cost=cost_data, context_window=context_window_data
+        model=model_data,
+        cost=cost_data,
+        context_window=context_window_data,
+        workspace=workspace_data,
     )
 
 
 def main():
     try:
         input_data = json.load(sys.stdin)
-        statusline_input = StatuslineInput(
-            model=ModelData(**input_data.get("model", {})),
-            cost=CostData(**input_data.get("cost", {})),
-            context_window=ContextWindowData(
-                **input_data.get("context_window", {})
-            ),
-        )
+        statusline_input = load_statusline_input(input_data)
         print(statusline_input.render())
     except Exception as e:
         print("Error loading status:")
         print(e)
+        print(traceback.format_exc())
 
 
 if __name__ == "__main__":
