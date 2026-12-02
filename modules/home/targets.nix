@@ -16,8 +16,8 @@ lib.mkMerge [
         enable = true;
         gpu.nvidia = {
           enable = true;
-          version = "595.104.02";
-          sha256 = "sha256-5CHCAuTHn1jDx/MWG75xRU67PYiTb4ggWg4yfNBMWco=";
+          version = "620.70.06";
+          sha256 = "sha256-KRGOOr0IwHVZvMo9nHYjjQOUkK8DYqLlvPy+cgSv1LE=";
         };
       };
     };
