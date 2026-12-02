@@ -27,7 +27,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, dict, list, tuple
+from typing import Any
 
 ADR_FILENAME_RE = re.compile(r"^(\d{4})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
 VALID_STATUSES = {"proposed", "accepted", "deprecated"}
