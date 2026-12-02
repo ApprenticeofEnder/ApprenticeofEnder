@@ -256,7 +256,7 @@ class WorkspaceData(FieldSet):
     current_dir: str
     project_dir: str
     added_dirs: list[str]
-    repo: RepoData | None
+    repo: RepoData | None = None
     git_worktree: str | None = None
 
     def get_diff_stat(self) -> DiffStats:
