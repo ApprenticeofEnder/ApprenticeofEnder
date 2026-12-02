@@ -13,7 +13,7 @@
   );
 
   darwinShellInit = ''
-    set LIBRARY_PATH ${pkgs.libiconv}/lib
+    set -x LIBRARY_PATH ${pkgs.libiconv}/lib
     fish_add_path "/opt/homebrew/bin/"
   '';
 
