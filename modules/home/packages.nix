@@ -131,7 +131,6 @@
       hollywood
     ]
     ++ [
-      pkgs-stable.zotero # citation and document management
       pkgs-stable.krita
       pkgs-stable.spotify
     ];
