@@ -26,6 +26,17 @@ in
         # keep-sorted end
       ];
 
+      home.file.".cargo/config.toml" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+        text = ''
+          [build]
+          rustc-wrapper = "kache"
+
+          [env]
+          CC = "/usr/bin/clang"
+          CXX = "/usr/bin/clang++"
+        '';
+      };
+
       programs = {
         nixvim = {
           lsp.servers.rust_analyzer.enable = true;
