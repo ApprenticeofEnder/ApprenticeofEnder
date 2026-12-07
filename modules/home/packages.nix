@@ -105,6 +105,7 @@
       wiki-tui # wikipedia TUI
 
       # Routine
+      pomo # pomodoro timer
       lynx # text web browser
       md-tui # markdown reader
       ispell # spelling
