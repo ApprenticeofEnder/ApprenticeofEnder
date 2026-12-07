@@ -134,6 +134,7 @@
       "**/*.vars.*"
       "~/.aws"
       "~/.ssh"
+      "~/.secret"
     ];
     opencode = [
       "*.env"
@@ -144,6 +145,7 @@
       "*.secrets.*"
       "~/.aws"
       "~/.ssh"
+      "~/.secret"
     ];
   };
 
