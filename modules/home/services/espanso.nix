@@ -23,6 +23,14 @@
         };
       };
     }
+    {
+      trigger = ":gg";
+      replace = "gg, gl next!";
+    }
+    {
+      trigger = ":ggwp";
+      replace = "ggwp, gl next!";
+    }
   ];
   global_vars = [
     {
