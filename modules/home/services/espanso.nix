@@ -5,11 +5,11 @@
       replace = "{{currentdate}}";
     }
     {
-      trigger = ":datemdy";
+      trigger = ":dmdy";
       replace = "{{currentdate_mdy}}";
     }
     {
-      trigger = ":datedmy";
+      trigger = ":ddmy";
       replace = "{{currentdate_dmy}}";
     }
     {
@@ -28,7 +28,7 @@
       replace = "gg, gl next!";
     }
     {
-      trigger = ":ggwp";
+      trigger = ":gwp";
       replace = "ggwp, gl next!";
     }
   ];
