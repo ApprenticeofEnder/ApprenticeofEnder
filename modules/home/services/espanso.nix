@@ -31,6 +31,14 @@
       trigger = ":gwp";
       replace = "ggwp, gl next!";
     }
+    {
+      trigger = ":GG";
+      replace = "gg, gl next!";
+    }
+    {
+      trigger = ":GWP";
+      replace = "ggwp, gl next!";
+    }
   ];
   global_vars = [
     {
