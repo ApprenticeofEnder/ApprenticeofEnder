@@ -29,7 +29,6 @@
         jsonls_integration = true;
       };
     };
-    debugprint.enable = lib.mkIf lib.nixvim.enableExceptInTests true;
     easy-dotnet.enable = lib.mkIf lib.nixvim.enableExceptInTests true;
     flutter-tools.enable = lib.mkIf lib.nixvim.enableExceptInTests true;
     gitignore.enable = lib.mkIf lib.nixvim.enableExceptInTests true;

@@ -9,6 +9,7 @@ in {
     map (fn: ./${fn}) (filter filterFiles (attrNames (readDir ./.)));
   plugins = {
     # keep-sorted start block=yes
+    debugprint.enable = true;
     lz-n.enable = true;
     nvim-autopairs = {
       enable = true;
