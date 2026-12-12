@@ -73,6 +73,7 @@ in {
     openrgb
     signal-desktop
     sqlite
+    gearlever
   ];
 
   home.sessionVariables = {
