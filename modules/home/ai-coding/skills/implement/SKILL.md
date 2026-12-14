@@ -1,25 +1,17 @@
 ---
 name: implement
-description: Run through a series of subagents to implement a change cleanly.
+description: "Implement a piece of work based on a spec or set of tickets."
 disable-model-invocation: true
 ---
 
-# Implement Workflow
+Implement the work described by the user in the spec or tickets.
 
-Leverage subagents to implement a change incrementally for maximum code quality.
+If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
 
-# Procedure
+Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
-Run these in series, waiting for each agent to complete before moving onto the next.
+Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
-1. Create a git worktree for the change.
-2. Task a @drafter agent to create a rough implementation based on the plan.
-3. Task a @simplifier agent to simplify the logic.
-4. Task a @renamer agent to improve the naming.
-5. Task a @tester agent to identify and resolve edge cases and failure points.
-6. Task a @deduplicator agent to identify and resolve duplicate code and opportunities for consolidation.
-7. Task a @critic agent to identify remaining issues and resolve them.
+Once done, commit your work to the current branch.
 
-# Guardrails
-
-1. In between each step of the workflow, commit your changes to version control. Use conventional commits.
+Then call the Skill tool with "code-review" to review the work. Commit any fixes on top.
