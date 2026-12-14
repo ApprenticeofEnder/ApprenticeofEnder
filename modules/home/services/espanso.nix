@@ -24,20 +24,30 @@
       };
     }
     {
-      trigger = ":gg";
+      regex = "(?i):gg";
       replace = "gg, gl next!";
     }
     {
-      trigger = ":gwp";
+      regex = "(?i):gwp";
       replace = "ggwp, gl next!";
     }
     {
-      trigger = ":GG";
-      replace = "gg, gl next!";
+      trigger = ":go";
+      replace = "Go ahead.";
     }
     {
-      trigger = ":GWP";
-      replace = "ggwp, gl next!";
+      trigger = ":pr-review";
+      form = ''
+        /grill-with-docs /pr-review [[url]]
+      '';
+    }
+    {
+      trigger = ":pr-respond";
+      form = ''
+        /grill-with-docs /pr-review [[url]]
+
+        Verify all comments.
+      '';
     }
   ];
   global_vars = [
