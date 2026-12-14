@@ -13,8 +13,6 @@ Above all, this skill should push the reviewer to be ambitious about code struct
 
 After applying the rules below, also apply the appropriate language skill when relevant to the diff:
 
-- **C# / .NET** changes → also apply [`dotnet-code-quality`](../dotnet-code-quality/SKILL.md). It encodes language-specific quality rules (SOLID, async, immutability, fail-fast, etc.) used for review.
-- **TanStack** (Query / Router / Start) changes → also apply [`tanstack`](../tanstack/SKILL.md). It encodes query-key shape, loader patterns, server-function validation, SSR coordination, and common anti-patterns.
 - **Terraform / OpenTofu** changes → load [`references/terraform/index.md`](references/terraform/index.md). This is an inline rule-ID reference set (not a sibling skill — the `terraform` skill is diagnostic-framed), covering identity churn, secret/state exposure, `moved`/`for_each` correctness, version discipline, and provisioner misuse.
 - Other languages → use your judgment and the best-known standards for that ecosystem.
 

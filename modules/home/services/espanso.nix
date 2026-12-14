@@ -44,9 +44,7 @@
     {
       trigger = ":pr-respond";
       form = ''
-        /grill-with-docs /pr-review [[url]]
-
-        Verify all comments.
+        /grill-with-docs /pr-review [[url]] Verify all comments
       '';
     }
   ];
