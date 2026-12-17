@@ -1,4 +1,8 @@
-{...}: {
+{pkgs, ...}: {
+  home.packages = with pkgs; [
+    gh-stack
+    gh-pr-review
+  ];
   programs.gh = {
     enable = true;
     gitCredentialHelper = {
