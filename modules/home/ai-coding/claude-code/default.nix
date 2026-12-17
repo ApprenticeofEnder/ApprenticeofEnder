@@ -131,7 +131,7 @@ in {
     };
 
     settings = {
-      model = "sonnet";
+      model = "opus";
       env = {
         # keep-sorted start
         CLAUDE_CODE_ENABLE_TELEMETRY = "1";
