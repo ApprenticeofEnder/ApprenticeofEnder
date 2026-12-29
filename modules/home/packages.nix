@@ -88,7 +88,6 @@
       just # make for commands
       lazyssh
       libnotify
-      libz
       macchina
       ncdu # disk usage (baobab-like tui)
       pik # process info
@@ -99,6 +98,7 @@
       ttyd # terminal sharing
       unzip
       xclip
+      zlib
       # keep-sorted end
 
       # Research
