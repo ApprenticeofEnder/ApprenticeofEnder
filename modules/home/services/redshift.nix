@@ -1,5 +1,5 @@
 {pkgs, ...}: {
-  services.redshift = {
+  services.gammastep = {
     enable = pkgs.stdenv.hostPlatform.isLinux;
     tray = pkgs.stdenv.hostPlatform.isLinux;
     dawnTime = "7:00-9:00";
@@ -9,7 +9,7 @@
       night = 1200;
     };
     settings = {
-      redshift = {
+      general = {
         fade = 1;
         gamma = 0.9;
         adjustment-method = "randr";
